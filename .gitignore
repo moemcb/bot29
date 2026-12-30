@@ -1,0 +1,25 @@
+# Build output and test binaries
+/bot29
+*.o
+*.a
+*.exe
+/tests/test_counters
+/test_counters
+*.gcno
+*.gcda
+*.gcov
+
+# Editor and OS files
+*~
+*.swp
+*.swo
+*.kate-swp
+.#*
+\#*#
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terminal recordings
+*.cast

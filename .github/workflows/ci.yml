@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: ${{ matrix.cc }}
+    steps:
+      # actions/checkout v4.4.0 (also the v4 release tag on 2026-12-30)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: make CC="$CC" CFLAGS="-std=c99 -Wall -Wextra -pedantic -Werror -O2"
+
+      - name: Counter test
+        run: |
+          "$CC" -std=c99 -Wall -Wextra -pedantic -Werror -O2 \
+            -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE \
+            tests/test_counters.c -o tests/test_counters -lm
+          ./tests/test_counters
+
+      - name: Demo smoke test
+        run: |
+          set -o pipefail
+          COLUMNS=120 LINES=40 ./bot29 --demo --once --color never
